@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Wearable Health Monitoring System</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        /* ===== SPLASH / PICTURE PAGE ===== */
+        .splash-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            background: linear-gradient(135deg, #0a0a2e, #1a0a3e, #2d0a4e);
+            cursor: pointer;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 999;
+            transition: opacity 0.6s ease;
+        }
+
+        .splash-page img {
+            width: min(85vw, 420px);
+            height: min(85vw, 420px);
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow:
+                0 0 40px rgba(255, 105, 180, 0.6),
+                0 0 80px rgba(255, 20, 147, 0.4),
+                0 0 120px rgba(255, 105, 180, 0.2);
+            animation: pulse 2.5s ease-in-out infinite;
+            transition: transform 0.3s ease;
+        }
+
+        .splash-page img:hover {
+            transform: scale(1.05);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 40px rgba(255, 105, 180, 0.6),
+                    0 0 80px rgba(255, 20, 147, 0.4);
+            }
+            50% {
+                box-shadow:
+                    0 0 70px rgba(255, 105, 180, 0.9),
+                    0 0 130px rgba(255, 20, 147, 0.7),
+                    0 0 180px rgba(255, 105, 180, 0.4);
+            }
+        }
+
+        .splash-title {
+            margin-top: 30px;
+            color: white;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(255, 105, 180, 0.8);
+        }
+
+        .splash-hint {
+            margin-top: 14px;
+            color: rgba(255, 200, 230, 0.7);
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            animation: blink 1.5s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+
+        .splash-page.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ===== LOGIN PAGE ===== */
+        .login-page {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: url('fit.jpeg') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        .login-page.show {
+            display: flex;
+        }
+
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.55);
+        }
+
+        .login-box {
+            position: relative;
+            z-index: 10;
+            background: white;
+            padding: 35px 30px;
+            width: 320px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-box h2 {
+            margin-bottom: 20px;
+            color: #cc0066;
+            font-size: 1.4rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 7px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ff69b4;
+            box-shadow: 0 0 8px rgba(255, 105, 180, 0.4);
+        }
+
+        button {
+            width: 100%;
+            padding: 11px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #ff69b4;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #ff1493;
+        }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard {
+            display: none;
+            padding: 20px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.85);
+            min-height: 100vh;
+            background-image: url('fit.jpeg');
+            background-size: cover;
+            background-attachment: fixed;
+        }
+
+        .dashboard.show {
+            display: block;
+        }
+
+        .dashboard h1 {
+            background: rgba(255,255,255,0.85);
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 12px;
+            color: #cc0066;
+        }
+
+        .dashboard > p {
+            color: #555;
+            font-style: italic;
+        }
+
+        .input-box {
+            background: white;
+            width: min(90vw, 360px);
+            margin: auto;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+            text-align: left;
+        }
+
+        .label {
+            font-weight: bold;
+            margin-top: 10px;
+            color: #444;
+        }
+
+        .normal { color: green; font-weight: bold; }
+        .mild   { color: orange; font-weight: bold; }
+        .high   { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<!-- ===== SPLASH PAGE ===== -->
+<div class="splash-page" id="splashPage" onclick="goToLogin()">
+    <img src="fit.jpeg" alt="Health Monitor">
+    <div class="splash-title">SMART HEALTH MONITOR</div>
+    <div class="splash-hint">TAP TO CONTINUE</div>
+</div>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div class="login-page" id="loginPage">
+    <div class="login-overlay"></div>
+    <div class="login-box">
+        <h2>Health Monitor Login</h2>
+        <input type="text"     id="name"     placeholder="Enter Name">
+        <input type="number"   id="age"      placeholder="Enter Age" min="1" max="120">
+        <input type="password" id="password" placeholder="Enter Password">
+        <button onclick="login()">Login</button>
+    </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="dashboard" id="dashboard">
+    <h1>Welcome <span id="username"></span></h1>
+    <p>Enter your vitals below → System predicts risk</p>
+
+    <div class="input-box">
+        <input type="time"   id="time">
+        <input type="text"   id="bp"  placeholder="Blood Pressure (e.g. 120/80)">
+        <input type="number" id="hb"  placeholder="Heartbeat (BPM)">
+        <button onclick="addRecord()">Add Record</button>
+    </div>
+
+    <div class="grid" id="records"></div>
+</div>
+
+<script>
+    let recordCount = 0;
+
+    /* --- Splash → Login --- */
+    function goToLogin() {
+        const splash = document.getElementById('splashPage');
+        splash.classList.add('hide');
+        setTimeout(() => {
+            splash.style.display = 'none';
+            document.getElementById('loginPage').classList.add('show');
+        }, 600);
+    }
+
+    /* --- Login → Dashboard --- */
+    function login() {
+        const name     = document.getElementById("name").value.trim();
+        const age      = document.getElementById("age").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (name && age && password) {
+            document.getElementById("loginPage").classList.remove('show');
+            document.getElementById("dashboard").classList.add('show');
+            document.getElementById("username").innerText = name + "  |  Age: " + age;
+        } else {
+            alert("Please fill in all fields including Age.");
+        }
+    }
+
+    /* --- Add Health Record --- */
+    function addRecord() {
+        const time = document.getElementById("time").value;
+        const bp   = document.getElementById("bp").value;
+        const hb   = parseInt(document.getElementById("hb").value);
+
+        if (!time || !bp || isNaN(hb)) {
+            alert("Please enter all values.");
+            return;
+        }
+
+        const parts     = bp.split("/");
+        const systolic  = parseInt(parts[0]);
+        const diastolic = parseInt(parts[1]);
+
+        let status    = "";
+        let className = "";
+
+        if (systolic < 120 && diastolic < 80 && hb >= 60 && hb <= 100) {
+            status    = "Normal";
+            className = "normal";
+        } else if ((systolic >= 120 && systolic <= 139) || (hb > 100 && hb <= 110)) {
+            status    = "Mild Risk - Monitor Closely";
+            className = "mild";
+        } else {
+            status    = "High Risk - Consult Doctor";
+            className = "high";
+        }
+
+        recordCount++;
+
+        document.getElementById("records").innerHTML += `
+            <div class="card">
+                <h3>Record ${recordCount}</h3>
+                <div class="label">Time:</div>        ${time}
+                <div class="label">Blood Pressure:</div> ${bp}
+                <div class="label">Heartbeat:</div>   ${hb} BPM
+                <div class="label">Status:</div>
+                <span class="${className}">${status}</span>
+            </div>`;
+
+        document.getElementById("time").value = "";
+        document.getElementById("bp").value   = "";
+        document.getElementById("hb").value   = "";
+    }
+</script>
+
+</body>
+</html>
